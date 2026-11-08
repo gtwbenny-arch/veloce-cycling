@@ -1,0 +1,6 @@
+{
+  "name": "VÉLOCE | High-Performance Cycling",
+  "description": "Engineered aero bicycles, gravel machines, custom bike builder, ride metrics, and curated routes for discerning cyclists.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
