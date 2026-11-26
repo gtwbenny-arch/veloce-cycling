@@ -7,9 +7,9 @@ import { v } from 'convex/values';
  * source of truth for validation on the client and in the query handlers.
  */
 export default defineSchema({
-  bikes: defineTable({ id: v.string(), data: v.any() }).index('by_id', ['id']),
-  gear: defineTable({ id: v.string(), data: v.any() }).index('by_id', ['id']),
-  routes: defineTable({ id: v.string(), data: v.any() }).index('by_id', ['id']),
+  bikes: defineTable({ id: v.string(), data: v.any() }).index('by_product_id', ['id']),
+  gear: defineTable({ id: v.string(), data: v.any() }).index('by_product_id', ['id']),
+  routes: defineTable({ id: v.string(), data: v.any() }).index('by_product_id', ['id']),
 
   // Guest state is keyed by an anonymous session id generated in the browser.
   carts: defineTable({

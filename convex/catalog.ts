@@ -14,7 +14,7 @@ export const getBike = query({
   handler: async (ctx, args): Promise<Bike | null> => {
     const doc = await ctx.db
       .query('bikes')
-      .withIndex('by_id', (q) => q.eq('id', args.id))
+      .withIndex('by_product_id', (q) => q.eq('id', args.id))
       .unique();
     return doc ? (doc.data as Bike) : null;
   },
@@ -31,7 +31,7 @@ export const getGear = query({
   handler: async (ctx, args): Promise<GearItem | null> => {
     const doc = await ctx.db
       .query('gear')
-      .withIndex('by_id', (q) => q.eq('id', args.id))
+      .withIndex('by_product_id', (q) => q.eq('id', args.id))
       .unique();
     return doc ? (doc.data as GearItem) : null;
   },
@@ -48,7 +48,7 @@ export const getRoute = query({
   handler: async (ctx, args): Promise<CyclingRoute | null> => {
     const doc = await ctx.db
       .query('routes')
-      .withIndex('by_id', (q) => q.eq('id', args.id))
+      .withIndex('by_product_id', (q) => q.eq('id', args.id))
       .unique();
     return doc ? (doc.data as CyclingRoute) : null;
   },
