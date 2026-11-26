@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { BikeCard } from '../components/BikeCard';
 import { BikeQuickViewModal } from '../components/BikeQuickViewModal';
-import { BIKES } from '../data/bikes';
+import { useBikes } from '../hooks/useCatalog';
 import { Bike } from '../types';
 import { Ruler, Filter } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -14,20 +14,21 @@ interface BikesPageProps {
 export const BikesPage: React.FC<BikesPageProps> = ({ onOpenSizeGuide }) => {
   const [searchParams] = useSearchParams();
   const highlightedId = searchParams.get('highlight');
+  const bikes = useBikes();
 
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc' | 'weight'>('featured');
   const [quickViewBike, setQuickViewBike] = useState<Bike | null>(() => {
     if (highlightedId) {
-      return BIKES.find((b) => b.id === highlightedId) || null;
+      return bikes.find((b) => b.id === highlightedId) || null;
     }
     return null;
   });
 
   const filteredBikes = useMemo(() => {
     let result = categoryFilter === 'all'
-      ? [...BIKES]
-      : BIKES.filter((b) => b.category === categoryFilter);
+      ? [...bikes]
+      : bikes.filter((b) => b.category === categoryFilter);
 
     if (sortBy === 'price-asc') {
       result.sort((a, b) => a.basePrice - b.basePrice);
@@ -38,7 +39,7 @@ export const BikesPage: React.FC<BikesPageProps> = ({ onOpenSizeGuide }) => {
     }
 
     return result;
-  }, [categoryFilter, sortBy]);
+  }, [categoryFilter, sortBy, bikes]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">

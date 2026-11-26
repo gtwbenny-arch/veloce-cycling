@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
+import { useMutation } from 'convex/react';
 import { X, CheckCircle2, Lock, Truck, CreditCard, ShieldCheck, Printer } from 'lucide-react';
+import { api } from '../../convex/_generated/api';
 import { useCart } from '../context/CartContext';
+import { isConvexConfigured } from '../lib/convex';
+import { getSessionId } from '../lib/session';
 import { OrderConfirmation } from '../types';
 
 interface CheckoutModalProps {
@@ -10,6 +14,7 @@ interface CheckoutModalProps {
 
 export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
   const { items, subtotal, discountAmount, shippingAmount, total, clearCart } = useCart();
+  const placeOrder = useMutation(api.orders.place);
 
   const [step, setStep] = useState<'shipping' | 'payment' | 'success'>('shipping');
   const [confirmedOrder, setConfirmedOrder] = useState<OrderConfirmation | null>(null);
@@ -44,7 +49,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose })
     setIsSubmitting(true);
 
     // Simulate instant secure processing
-    setTimeout(() => {
+    setTimeout(async () => {
       const orderId = `VEL-${Math.floor(100000 + Math.random() * 900000)}`;
       const trackingNumber = `DHL-EXPR-${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
 
@@ -72,6 +77,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose })
         estimatedDelivery: '5 - 7 Business Days (White Glove Bike Delivery)',
         trackingNumber,
       };
+
+      if (isConvexConfigured) {
+        try {
+          await placeOrder({ sessionId: getSessionId(), order });
+        } catch (err) {
+          console.error('Error saving order to Convex', err);
+        }
+      }
 
       try {
         const existing = JSON.parse(localStorage.getItem('veloce_orders_history') || '[]');

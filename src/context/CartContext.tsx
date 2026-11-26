@@ -1,4 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { useMutation, useQuery } from 'convex/react';
+import { api } from '../../convex/_generated/api';
+import { isConvexConfigured } from '../lib/convex';
+import { getSessionId } from '../lib/session';
 import { CartItem } from '../types';
 
 interface CartContextType {
@@ -30,7 +34,22 @@ const STORAGE_KEY = 'veloce_cart_items_v2';
 const FREE_SHIPPING_THRESHOLD = 500;
 const STANDARD_SHIPPING_FEE = 45;
 
+interface RemoteCart {
+  items: CartItem[];
+  couponCode: string;
+  appliedDiscountPct: number;
+  appliedDiscountFixed: number;
+}
+
 export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const sessionId = getSessionId();
+  const remoteCart = useQuery(
+    api.cart.get,
+    isConvexConfigured ? { sessionId } : 'skip'
+  ) as RemoteCart | null | undefined;
+  const saveCart = useMutation(api.cart.save);
+  const [hydrated, setHydrated] = useState(!isConvexConfigured);
+
   const [items, setItems] = useState<CartItem[]>(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
@@ -46,13 +65,39 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [appliedDiscountFixed, setAppliedDiscountFixed] = useState<number>(0);
   const [couponError, setCouponError] = useState<string | null>(null);
 
+  // Hydrate once from Convex. The localStorage copy covers the first render
+  // and acts as an offline cache when no deployment is configured.
+  useEffect(() => {
+    if (!isConvexConfigured || hydrated || remoteCart === undefined) return;
+
+    if (remoteCart && Array.isArray(remoteCart.items)) {
+      setItems(remoteCart.items);
+      setCouponCode(remoteCart.couponCode ?? '');
+      setAppliedDiscountPct(remoteCart.appliedDiscountPct ?? 0);
+      setAppliedDiscountFixed(remoteCart.appliedDiscountFixed ?? 0);
+    }
+    setHydrated(true);
+  }, [remoteCart, hydrated]);
+
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     } catch (e) {
       console.error('Failed to sync cart with localStorage', e);
     }
-  }, [items]);
+
+    if (!isConvexConfigured || !hydrated) return;
+    const timeout = window.setTimeout(() => {
+      saveCart({
+        sessionId,
+        items,
+        couponCode,
+        appliedDiscountPct,
+        appliedDiscountFixed,
+      }).catch((error) => console.error('Failed to sync cart with Convex', error));
+    }, 300);
+    return () => window.clearTimeout(timeout);
+  }, [items, couponCode, appliedDiscountPct, appliedDiscountFixed, hydrated, sessionId, saveCart]);
 
   const openCart = () => setIsOpen(true);
   const closeCart = () => setIsOpen(false);

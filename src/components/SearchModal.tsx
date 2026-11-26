@@ -1,9 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { X, Search, Bike, MapPin, Package } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { BIKES } from '../data/bikes';
-import { ROUTES } from '../data/routes';
-import { GEAR_ITEMS } from '../data/gear';
+import { useBikes, useGear, useRoutes } from '../hooks/useCatalog';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -12,19 +10,22 @@ interface SearchModalProps {
 
 export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => {
   const [query, setQuery] = useState('');
+  const bikes = useBikes();
+  const routes = useRoutes();
+  const gear = useGear();
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return { bikes: [], routes: [], gear: [] };
 
-    const bikes = BIKES.filter(
+    const filteredBikes = bikes.filter(
       (b) =>
         b.name.toLowerCase().includes(q) ||
         b.tagline.toLowerCase().includes(q) ||
         b.category.toLowerCase().includes(q)
     );
 
-    const routes = ROUTES.filter(
+    const filteredRoutes = routes.filter(
       (r) =>
         r.name.toLowerCase().includes(q) ||
         r.location.toLowerCase().includes(q) ||
@@ -32,15 +33,15 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
         r.terrain.toLowerCase().includes(q)
     );
 
-    const gear = GEAR_ITEMS.filter(
+    const filteredGear = gear.filter(
       (g) =>
         g.name.toLowerCase().includes(q) ||
         g.category.toLowerCase().includes(q) ||
         g.description.toLowerCase().includes(q)
     );
 
-    return { bikes, routes, gear };
-  }, [query]);
+    return { bikes: filteredBikes, routes: filteredRoutes, gear: filteredGear };
+  }, [query, bikes, routes, gear]);
 
   if (!isOpen) return null;
 

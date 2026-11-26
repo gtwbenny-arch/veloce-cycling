@@ -4,7 +4,9 @@
  */
 
 import React, { useState } from 'react';
+import { ConvexProvider } from 'convex/react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { convexClient } from './lib/convex';
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { Header } from './components/Header';
@@ -29,8 +31,9 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <CartProvider>
-        <WishlistProvider>
+      <ConvexProvider client={convexClient}>
+        <CartProvider>
+          <WishlistProvider>
           <ScrollToTop />
           <div className="min-h-screen flex flex-col bg-neutral-950 text-neutral-100 selection:bg-amber-400 selection:text-neutral-950">
             {/* Top Navigation */}
@@ -79,8 +82,9 @@ export default function App() {
               onClose={() => setIsSizeGuideOpen(false)}
             />
           </div>
-        </WishlistProvider>
-      </CartProvider>
+          </WishlistProvider>
+        </CartProvider>
+      </ConvexProvider>
     </BrowserRouter>
   );
 }

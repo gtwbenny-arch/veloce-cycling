@@ -2,26 +2,27 @@ import React, { useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { RouteCard } from '../components/RouteCard';
 import { RouteDetailModal } from '../components/RouteDetailModal';
-import { ROUTES } from '../data/routes';
+import { useRoutes } from '../hooks/useCatalog';
 import { CyclingRoute } from '../types';
 import { Compass, MapPin, Download, TrendingUp } from 'lucide-react';
 
 export const RoutesPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const routeParam = searchParams.get('route');
+  const routes = useRoutes();
 
   const [terrainFilter, setTerrainFilter] = useState<string>('all');
   const [activeRoute, setActiveRoute] = useState<CyclingRoute | null>(() => {
     if (routeParam) {
-      return ROUTES.find((r) => r.id === routeParam) || null;
+      return routes.find((r) => r.id === routeParam) || null;
     }
     return null;
   });
 
   const filteredRoutes = useMemo(() => {
-    if (terrainFilter === 'all') return ROUTES;
-    return ROUTES.filter((r) => r.terrain.toLowerCase().includes(terrainFilter.toLowerCase()));
-  }, [terrainFilter]);
+    if (terrainFilter === 'all') return routes;
+    return routes.filter((r) => r.terrain.toLowerCase().includes(terrainFilter.toLowerCase()));
+  }, [terrainFilter, routes]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">

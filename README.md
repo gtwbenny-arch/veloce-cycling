@@ -1,6 +1,6 @@
 # VÉLOCE | High-Performance Cycling Platform
 
-A modern, responsive, frontend-only cycling web application built with **React**, **Vite**, **TypeScript**, and **Tailwind CSS**.
+A modern, responsive cycling web application built with **React**, **Vite**, **TypeScript**, **Tailwind CSS**, and a **Convex** backend for catalog, carts, wishlists, and orders.
 
 ---
 
@@ -23,7 +23,7 @@ A modern, responsive, frontend-only cycling web application built with **React**
 - **Styling**: Tailwind CSS v4
 - **Routing**: React Router DOM v7
 - **Icons**: Lucide React
-- **Persistence**: Browser `localStorage` (Zero backend or database dependencies)
+- **Backend**: Convex (catalog, carts, wishlists, orders) with `localStorage` as an offline fallback
 
 ---
 
@@ -60,6 +60,62 @@ The optimized static files will be generated in the `dist/` directory.
 ```bash
 npm run preview
 ```
+
+---
+
+## Convex Backend
+
+The catalog (bikes, gear, routes), guest carts, wishlists, and orders live in Convex.
+
+### 1. Configure the deployment
+
+Create `.env.local` in the project root with your publishable Convex URL:
+
+```bash
+VITE_CONVEX_URL="https://your-deployment.convex.cloud"
+```
+
+Without this value the app still runs, using the bundled TypeScript catalog and `localStorage` state.
+
+### 2. Push the schema and functions
+
+```bash
+bunx convex dev
+```
+
+Log in when prompted and select your existing deployment. This also regenerates `convex/_generated` with fully typed function references.
+
+### 3. Import the catalog
+
+Generate the seed files from `src/data/`:
+
+```bash
+bun run seed:export
+```
+
+Then import each table:
+
+```bash
+bunx convex import --table bikes .convex-seed/bikes.json --replace
+bunx convex import --table gear .convex-seed/gear.json --replace
+bunx convex import --table routes .convex-seed/routes.json --replace
+```
+
+Once imported, the storefront reads from Convex automatically. If a table is empty, the app falls back to the bundled data.
+
+### Backend structure
+
+| File | Purpose |
+| --- | --- |
+| `convex/schema.ts` | Tables and indexes |
+| `convex/catalog.ts` | Bike/gear/route queries |
+| `convex/cart.ts` | Guest cart get/upsert by session id |
+| `convex/wishlist.ts` | Guest wishlist get/upsert by session id |
+| `convex/orders.ts` | Idempotent order creation and history |
+| `src/lib/session.ts` | Anonymous browser session id |
+| `src/hooks/useCatalog.ts` | React hooks with local fallback |
+
+Carts, wishlists, and orders are keyed by an anonymous session id stored in `localStorage` (`veloce_session_id_v1`). There is no account system yet; adding Convex Auth would make this per-user instead of per-browser.
 
 ---
 

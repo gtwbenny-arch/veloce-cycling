@@ -1,19 +1,20 @@
 import React, { useState, useMemo } from 'react';
-import { GEAR_ITEMS } from '../data/gear';
+import { useGear } from '../hooks/useCatalog';
 import { GearItem } from '../types';
 import { useCart } from '../context/CartContext';
 import { ShoppingCart, Check, ShieldCheck, Star } from 'lucide-react';
 
 export const GearPage: React.FC = () => {
   const { addItem } = useCart();
+  const gear = useGear();
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({});
   const [addedItems, setAddedItems] = useState<Record<string, boolean>>({});
 
   const filteredItems = useMemo(() => {
-    if (categoryFilter === 'all') return GEAR_ITEMS;
-    return GEAR_ITEMS.filter((g) => g.category === categoryFilter);
-  }, [categoryFilter]);
+    if (categoryFilter === 'all') return gear;
+    return gear.filter((g) => g.category === categoryFilter);
+  }, [categoryFilter, gear]);
 
   const handleSelectSize = (itemId: string, size: string) => {
     setSelectedSizes((prev) => ({ ...prev, [itemId]: size }));

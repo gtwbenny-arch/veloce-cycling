@@ -4,8 +4,7 @@ import { BikeCard } from '../components/BikeCard';
 import { RouteCard } from '../components/RouteCard';
 import { BikeQuickViewModal } from '../components/BikeQuickViewModal';
 import { RouteDetailModal } from '../components/RouteDetailModal';
-import { BIKES } from '../data/bikes';
-import { ROUTES } from '../data/routes';
+import { useBikes, useRoutes } from '../hooks/useCatalog';
 import { Bike, CyclingRoute } from '../types';
 import { Link } from 'react-router-dom';
 import { Shield, Wind, Layers, Compass, Quote } from 'lucide-react';
@@ -15,13 +14,15 @@ interface HomePageProps {
 }
 
 export const HomePage: React.FC<HomePageProps> = ({ onOpenSizeGuide }) => {
+  const bikes = useBikes();
+  const routes = useRoutes();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [quickViewBike, setQuickViewBike] = useState<Bike | null>(null);
   const [activeRoute, setActiveRoute] = useState<CyclingRoute | null>(null);
 
   const filteredBikes = selectedCategory === 'all'
-    ? BIKES
-    : BIKES.filter((b) => b.category === selectedCategory);
+    ? bikes
+    : bikes.filter((b) => b.category === selectedCategory);
 
   const scrollToFleet = () => {
     const el = document.getElementById('featured-fleet');
@@ -207,7 +208,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenSizeGuide }) => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-          {ROUTES.slice(0, 2).map((route) => (
+          {routes.slice(0, 2).map((route) => (
             <RouteCard
               key={route.id}
               route={route}

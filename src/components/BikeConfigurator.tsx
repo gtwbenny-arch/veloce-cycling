@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Check, ShoppingCart, Share2, RotateCcw, ShieldCheck, Ruler } from 'lucide-react';
-import { BIKES } from '../data/bikes';
+import { useBikes } from '../hooks/useCatalog';
 import { CustomBikeConfig } from '../types';
 import { useCart } from '../context/CartContext';
 
@@ -14,13 +14,14 @@ export const BikeConfigurator: React.FC<BikeConfiguratorProps> = ({
   onOpenSizeGuide,
 }) => {
   const { addItem } = useCart();
+  const bikes = useBikes();
 
   const selectedBaseBike = useMemo(() => {
-    return BIKES.find((b) => b.id === initialBikeId) || BIKES[0];
-  }, [initialBikeId]);
+    return bikes.find((b) => b.id === initialBikeId) || bikes[0];
+  }, [initialBikeId, bikes]);
 
   const [activeBikeId, setActiveBikeId] = useState(selectedBaseBike.id);
-  const currentBike = BIKES.find((b) => b.id === activeBikeId) || BIKES[0];
+  const currentBike = bikes.find((b) => b.id === activeBikeId) || bikes[0];
 
   // Config options
   const [selectedColor, setSelectedColor] = useState(currentBike.colors[0]);
@@ -37,7 +38,7 @@ export const BikeConfigurator: React.FC<BikeConfiguratorProps> = ({
   // Sync color when bike changes
   const handleSelectBike = (bikeId: string) => {
     setActiveBikeId(bikeId);
-    const b = BIKES.find((bike) => bike.id === bikeId);
+    const b = bikes.find((bike) => bike.id === bikeId);
     if (b) setSelectedColor(b.colors[0]);
   };
 
@@ -196,7 +197,7 @@ export const BikeConfigurator: React.FC<BikeConfiguratorProps> = ({
         <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
           {/* Base Bike Switcher Tabs */}
           <div className="flex items-center gap-1 p-1 bg-neutral-950 rounded-xl border border-neutral-800">
-            {BIKES.map((b) => (
+            {bikes.map((b) => (
               <button
                 key={b.id}
                 onClick={() => handleSelectBike(b.id)}
